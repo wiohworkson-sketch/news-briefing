@@ -62,7 +62,16 @@
 
 ## 문제가 생겼을 때
 - 브리핑을 만들다 실패하면 **"⚠️ 오늘 아침 브리핑을 만들지 못했습니다"** 카톡이 옵니다. 버튼을 누르면 실행 기록(오류 내용)이 보입니다.
-- 카톡이 아예 오지 않으면 카카오 로그인이 만료됐을 수 있습니다. 보통은 자동으로 연장되지만, 문제가 생기면 PC에서 `python setup.py`를 다시 실행하세요.
+- 카톡이 아예 오지 않으면 카카오 로그인이 만료됐을 수 있습니다(실행 기록에 `KOE322`). 보통은 자동으로 연장되지만, 카카오계정 비밀번호 변경·전체 로그아웃 등이 있으면 끊깁니다. 이때는 토큰만 새로 받아 Secret에 넣으면 됩니다 (2026-12-16부터).
+  1. 브라우저에서 아래 주소(REST API 키를 넣어서)를 열고 동의 → 연결 오류 화면이 떠도 정상, 주소창의 `code=` 값 복사
+     `https://kauth.kakao.com/oauth/authorize?client_id=REST_API_키&redirect_uri=http://localhost:5678/kakao&response_type=code&scope=talk_message`
+  2. 바로(코드는 몇 분 안에 만료) PowerShell에서 실행:
+     ```powershell
+     $key="REST_API_키".Trim(); $secret="클라이언트_시크릿".Trim(); $code="code값".Trim(); $r=Invoke-RestMethod -Method Post -Uri "https://kauth.kakao.com/oauth/token" -Body @{grant_type="authorization_code";client_id=$key;client_secret=$secret;redirect_uri="http://localhost:5678/kakao";code=$code}; $r.refresh_token | Set-Clipboard; "완료, 동의 범위 = " + $r.scope
+     ```
+  3. 저장소 › Settings › Secrets › Actions에서 `KAKAO_REFRESH_TOKEN`을 만들거나(처음) **Update**하고 Ctrl+V.
+  4. Actions › 아침 뉴스 브리핑 › Run workflow로 한 번 실행. 성공하면 이 토큰이 암호화 보관(`state/kakao.enc`)되어 이후엔 다시 자동 연장됩니다.
+  - 키·시크릿·토큰 값은 캡처하거나 대화창에 붙여 넣지 않습니다. `python setup.py`(전체 재설정)는 이제 필요 없습니다.
 - 해결이 어려우면 Claude에게 오류 화면을 보여주며 물어보세요.
 
 ## 비용: 전부 무료

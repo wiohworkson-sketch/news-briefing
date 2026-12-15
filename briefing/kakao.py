@@ -63,20 +63,41 @@ def exchange_code(code: str, redirect_uri: str) -> dict:
 
 
 def access_token() -> str:
-    state = _load_state()
-    resp = _post(TOKEN_URL, data={
-        "grant_type": "refresh_token",
-        "client_id": os.environ["KAKAO_REST_KEY"],
-        "client_secret": os.environ.get("KAKAO_CLIENT_SECRET", ""),
-        "refresh_token": state["refresh_token"],
-    })
-    if resp.status_code != 200:
-        raise RuntimeError(f"카카오 로그인 갱신 실패 ({resp.status_code}): {resp.text}")
-    tok = resp.json()
-    if tok.get("refresh_token"):  # 만료 1개월 전부터 새 토큰이 발급됨 → 저장
-        save_refresh_token(tok["refresh_token"], tok.get("refresh_token_expires_in"))
-        print("[정보] 카카오 로그인이 자동 연장되었습니다.")
-    return tok["access_token"]
+    """보관본(state/kakao.enc)을 먼저 쓰고, 안 되면 Secret KAKAO_REFRESH_TOKEN(손으로 재발급한 토큰)을 쓴다.
+
+    Secret 토큰이 통하면 그것을 보관본으로 저장하므로, 다음부터는 다시 보관본만으로 자동 연장된다.
+    """
+    saved = None
+    try:
+        saved = _load_state()["refresh_token"]
+    except Exception as e:  # noqa: BLE001 — 파일 없음·키 불일치 등은 Secret 토큰으로 넘어간다
+        print(f"[경고] 보관된 카카오 로그인 정보를 읽지 못했습니다({type(e).__name__}) → Secret 토큰을 씁니다.")
+    candidates = [t for t in dict.fromkeys((saved, os.environ.get("KAKAO_REFRESH_TOKEN", "").strip())) if t]
+    if not candidates:
+        raise RuntimeError("카카오 로그인 갱신 실패: 보관된 토큰도, KAKAO_REFRESH_TOKEN Secret도 없습니다.")
+    errors = []
+    for token in candidates:
+        src = "보관본" if token == saved else "Secret"
+        resp = _post(TOKEN_URL, data={
+            "grant_type": "refresh_token",
+            "client_id": os.environ["KAKAO_REST_KEY"],
+            "client_secret": os.environ.get("KAKAO_CLIENT_SECRET", ""),
+            "refresh_token": token,
+        })
+        if resp.status_code != 200:
+            # 토큰 값은 남기지 않고 출처·길이만 기록
+            errors.append(f"[{src} 토큰 길이 {len(token)}자] ({resp.status_code}): {resp.text[:200]}")
+            continue
+        tok = resp.json()
+        if tok.get("refresh_token"):  # 만료 1개월 전부터 새 토큰이 발급됨 → 저장
+            save_refresh_token(tok["refresh_token"], tok.get("refresh_token_expires_in"))
+            print("[정보] 카카오 로그인이 자동 연장되었습니다.")
+        elif src == "Secret":
+            save_refresh_token(token, None)
+            print("[정보] Secret에 넣은 새 카카오 토큰을 보관했습니다.")
+        print(f"[정보] 카카오 로그인 갱신 성공 ({src})")
+        return tok["access_token"]
+    raise RuntimeError("카카오 로그인 갱신 실패 " + " / ".join(errors))
 
 
 def send(template: dict, token: str) -> None:

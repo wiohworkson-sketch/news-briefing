@@ -43,6 +43,7 @@ env:
   STATE_KEY: ${{ secrets.STATE_KEY }}
   KAKAO_REST_KEY: ${{ secrets.KAKAO_REST_KEY }}
   KAKAO_CLIENT_SECRET: ${{ secrets.KAKAO_CLIENT_SECRET }}
+  KAKAO_REFRESH_TOKEN: ${{ secrets.KAKAO_REFRESH_TOKEN }}  # 카카오 토큰이 만료됐을 때 손으로 재발급해 넣는 값 (평소엔 비어 있어도 됨)
 
 jobs:
   briefing:
