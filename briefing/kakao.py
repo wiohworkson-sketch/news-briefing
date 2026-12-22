@@ -17,9 +17,13 @@ SECTION_ICONS = {"증시·경제": "📈", "부동산": "🏠", "정치·국제"
 
 
 def _post(url: str, **kwargs) -> requests.Response:
-    """카카오 서버 연결이 끊기거나 서버 오류(5xx)면 잠시 후 다시 시도한다 (최대 5번)."""
+    """카카오 서버 연결이 끊기거나 서버 오류(5xx)면 잠시 후 다시 시도한다 (최대 2번).
+
+    GitHub 실행 서버에 따라 카카오 연결이 통째로 막히는 경우가 있어, 오래 붙들지 않고
+    워크플로의 '새 서버에서 다시 발송' 단계에 넘긴다.
+    """
     last = None
-    for attempt in range(5):
+    for attempt in range(2):
         try:
             resp = requests.post(url, timeout=20, **kwargs)
             if resp.status_code < 500:
@@ -27,9 +31,9 @@ def _post(url: str, **kwargs) -> requests.Response:
             last = RuntimeError(f"카카오 서버 오류 {resp.status_code}")
         except requests.RequestException as e:
             last = e
-        wait = 15 * (attempt + 1)
-        print(f"[경고] 카카오 서버 연결 실패({type(last).__name__}), {wait}초 뒤 다시 시도합니다.")
-        time.sleep(wait)
+        print(f"[경고] 카카오 서버 연결 실패({type(last).__name__}) {attempt + 1}/2")
+        if attempt == 0:
+            time.sleep(10)
     raise RuntimeError(f"카카오 서버 연결 실패: {last}")
 
 

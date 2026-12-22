@@ -29,9 +29,14 @@ on:
         description: "발송만: 이미 만들어진 오늘 브리핑을 카톡으로 보내기 (07:05 발송 확인 알람용, 오늘 이미 보냈으면 건너뜀)"
         type: boolean
         default: false
+      attempt:
+        description: "자동 재발송 회차 (시스템이 사용, 직접 바꾸지 않음)"
+        type: string
+        default: "1"
 
 permissions:
   contents: write
+  actions: write  # 새 서버에서 다시 발송(워크플로 재실행)에 필요
 
 concurrency:
   group: daily-briefing
@@ -130,6 +135,15 @@ jobs:
           git commit -m "발송 기록·카카오 로그인 정보 저장" || exit 0
           git pull --rebase && git push
 
-      - name: 실패 알림
-        if: steps.check.outputs.skip != 'true' && (failure() && (github.event_name == 'schedule' || !inputs.skip_send))
-        run: python main.py notify-error || true
+      - name: 새 서버에서 다시 발송 (최대 10회)
+        if: failure() && steps.check.outputs.skip != 'true' && !inputs.skip_send
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ inputs.attempt || '1' }}
+        run: |
+          if [ "$ATTEMPT" -lt 10 ]; then
+            echo "[정보] $ATTEMPT회차 실패 → 새 서버에서 $((ATTEMPT + 1))회차를 시작합니다."
+            gh workflow run daily-briefing.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f send_only=true -f attempt=$((ATTEMPT + 1))
+          else
+            python main.py notify-error || true
+          fi
