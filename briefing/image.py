@@ -122,13 +122,13 @@ def _title(item: dict) -> str:
 
 
 def _pinned(b: dict) -> list[tuple[str, dict]]:
-    """맨 위 고정 칸: 에어프레미아 → 타이어뱅크 기사를 먼저, 없으면 같은 업계 뉴스."""
+    """주요 뉴스 칸: 항공·에어프레미아·타이어·타이어뱅크에서 한 건씩 (없는 분야는 뺀다)."""
     out = []
-    for keyword, company, field in (("항공", "에어프레미아", "항공업계"), ("타이어", "타이어뱅크", "타이어업계")):
-        items = [it for k in b.get("keywords", []) if k["keyword"].startswith(keyword) for it in k["items"]]
-        items.sort(key=lambda it: company not in it["title"] + _title(it))
-        if items:
-            out.append((company if company in items[0]["title"] + _title(items[0]) else field, items[0]))
+    for field, company in (("항공", "에어프레미아"), ("타이어", "타이어뱅크")):
+        items = [it for k in b.get("keywords", []) if k["keyword"].startswith(field) for it in k["items"]]
+        own = [it for it in items if company in it["title"] + _title(it)]
+        rest = sorted((it for it in items if it not in own), key=lambda it: "유가" in _title(it))  # 유가 기사는 뒤로
+        out += [(name, group[0]) for name, group in ((field, rest), (company, own)) if group]
     return out
 
 
@@ -256,28 +256,26 @@ def _brief(page: dict, g: int, desc: bool) -> _Card:
     c.y += g
 
     pins, note = _pinned(b), (b.get("insight_card") or {}).get("air_tire")
-    room = INNER - 44
-    titles = [_title(it) for _, it in pins] or ["오늘은 관련 뉴스가 없습니다"]
-    joined = " · ".join(titles)
-    heads = [joined] if _width(joined, 28, True) <= room else titles
-    subs = [(who, it["kakao_desc"]) for who, it in pins if it.get("kakao_desc")]
-    sub = " · ".join(f"{who}: {t}" for who, t in subs)
-    if _width(sub, 24) > room:
-        sub = " · ".join(t for _, t in subs)
-    h = 62 + 40 * len(heads) + (36 if sub else 0) + (36 if note else 0) + 14
+    h = 56 + 35 * max(1, len(pins)) + (38 if note else 0) + 6
     c.box(PAD, c.y, INNER, h, PEACH, ORANGE, r=16, lw=3)
-    c.pill(PAD + 20, c.y + 16, "★ 에어프레미아 · 타이어", ORANGE, h=36)
-    y = c.y + 78
-    for t in heads:
-        c.text(PAD + 22, y, t, 30, INK, True, width=room)
-        y += 40
-    y -= 2
-    if sub:
-        c.text(PAD + 22, y, sub, 25, "#30343d", width=room)
-        y += 36
+    c.pill(PAD + 20, c.y + 12, "★ 주요 뉴스", ORANGE, h=36)
+    x, y = PAD + 172, c.y + 67
+    room = W - PAD - 20 - x
+    if not pins:
+        c.text(PAD + 22, y, "오늘은 항공·타이어 뉴스가 없습니다", 28, INK, True)
+        y += 35
+    for name, it in pins:
+        title = _title(it).removeprefix(name).lstrip(" ,·") or _title(it)  # 왼쪽 이름과 겹치면 뺀다
+        c.text(PAD + 22, y, name, 25, ORANGE, True)
+        c.text(x, y, title, 28, INK, True, width=room)
+        left = room - _width(title, 28, True) - 16
+        if it.get("kakao_desc") and _width(it["kakao_desc"], 24) <= left:  # 설명은 자리가 남을 때만
+            c.text(x + room - left, y, it["kakao_desc"], 24, SUB)
+        y += 35
     if note:
-        c.text(PAD + 22, y, "시사점", 25, ORANGE, True)
-        c.text(PAD + 104, y, note, 25, INK, True, width=room - 82)
+        c.d.line([(PAD + 22) * S, (y - 15) * S, (W - PAD - 22) * S, (y - 15) * S], PEACH_LINE, 2 * S)
+        c.text(PAD + 22, y + 5, "시사점", 25, ORANGE, True)
+        c.text(x, y + 5, note, 25, INK, True, width=room)
     c.y += h + g + 4
 
     found = {s["name"]: s for s in b["sections"] if s["items"]}
@@ -292,11 +290,11 @@ def _brief(page: dict, g: int, desc: bool) -> _Card:
         c.text(x, c.y + 19, _title(it), 31, INK, True, width=room)
         c.y += 40
         if desc and it.get("kakao_desc"):
-            c.text(x, c.y + 14, it["kakao_desc"], 25, SUB, width=room)
-            c.y += 33
+            c.text(x, c.y + 13, it["kakao_desc"], 25, SUB, width=room)
+            c.y += 31
         if s.get("takeaway"):
-            c.text(x, c.y + 14, f"→ {s['takeaway'].rstrip('.')}", 25, color, True, width=room)
-            c.y += 33
+            c.text(x, c.y + 13, f"→ {s['takeaway'].rstrip('.')}", 25, color, True, width=room)
+            c.y += 31
         c.y += g // 2 + 2
 
     tags = [t for t in (b.get("market") or {}).get("check_points", []) if t][:3]
@@ -306,8 +304,8 @@ def _brief(page: dict, g: int, desc: bool) -> _Card:
         c.heading("오늘 놓치지 말 것")
         w = (INNER - 12 * (len(tags) - 1)) / len(tags)
         for i, t in enumerate(tags):
-            c.pill(PAD + i * (w + 12), c.y, t, NAVY, 25, w, 52)
-        c.y += 52 + 12
+            c.pill(PAD + i * (w + 12), c.y, t, NAVY, 25, w, 46)
+        c.y += 46 + 10
     c.foot("자세한 내용은 아래 버튼에서", "다음 장: 시장 지표 →")
     return c
 
