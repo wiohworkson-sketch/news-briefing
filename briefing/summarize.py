@@ -17,6 +17,7 @@ class Item(BaseModel):
 class Section(BaseModel):
     name: str
     items: list[Item]
+    takeaway: str = Field(description="카톡 카드용: 첫 번째 항목이 뜻하는 바나 확인할 점 한 줄, 24자 이내")
 
 
 class Perspective(BaseModel):
@@ -43,6 +44,13 @@ class EasyInsight(BaseModel):
     result: str = Field(description="그래서 어떻게 되나: 앞으로 예상되는 결과, 40자 이내")
 
 
+class CardInsight(BaseModel):
+    air_tire: str = Field(description="에어프레미아·항공·타이어 뉴스의 시사점 한 줄, 26자 이내. 관련 뉴스가 없으면 빈 문자열")
+    geopolitics: str = Field(description="지정학: 전쟁·외교·안보 흐름이 미칠 영향, 28자 이내")
+    trade_fx: str = Field(description="교역·환율: 수출입·관세·환율·원자재 흐름이 미칠 영향, 28자 이내")
+    policy_life: str = Field(description="정책·생활: 법·제도·부동산·물가 등 실물 변수, 28자 이내")
+
+
 class SectorCall(BaseModel):
     sector: str = Field(description="섹터 이름, 8자 이내 (예: 반도체, 2차전지, 로봇, 원전, 조선, 방산, 바이오, 자동차)")
     reason: str = Field(description="그렇게 보는 이유 한 줄, 25자 이내")
@@ -59,6 +67,7 @@ class MarketOutlook(BaseModel):
     sectors_up: list[SectorCall] = Field(description="오늘 강세가 예상되는 섹터 2~3개")
     sectors_down: list[SectorCall] = Field(description="오늘 약세가 예상되는 섹터 1~3개")
     events: list[str] = Field(description="오늘·이번 주 시장 이벤트 0~4개(금리결정, CPI, 실적, 선물옵션 만기 등), 각 25자 이내")
+    check_points: list[str] = Field(description="오늘 놓치지 말 것 3개: 장중에 지켜볼 것과 일정(환율 수준, 외국인 수급, 발표 등), 각 12자 이내")
     article_ids: list[int] = Field(description="근거 기사 번호")
 
 
@@ -67,6 +76,7 @@ class Briefing(BaseModel):
     headlines: list[str] = Field(description="오늘의 핵심 3개, 각 25자 이내")
     insight: list[str] = Field(description="오늘의 시사점 3줄. 여러 뉴스를 엮어 '그래서 무엇이 중요한가'")
     insight_easy: EasyInsight = Field(description="오늘 가장 중요한 흐름을 초등학생도 이해하게 풀어쓴 설명")
+    insight_card: CardInsight = Field(description="카톡 카드용 시사점 3줄")
     insight_it: str = Field(description="IT·AI 분야 시사점: 쉬운 말 '~해요'체 한 문장, 32자 이내")
     insight_market: str = Field(description="증시 시사점: 오늘 주식시장에서 눈여겨볼 점을 쉬운 말 '~해요'체 한 문장, 32자 이내")
     insight_kakao: str = Field(description="시사점을 카톡용으로 압축, 90자 이내")
@@ -117,6 +127,7 @@ def make_briefing(articles: list[dict], markets: list[dict], date_str: str, cfg:
 - sectors_up / sectors_down: 반도체, 2차전지, 로봇, 원전, 조선, 방산, 바이오, 자동차 등에서 고르고,
   종목(stocks)은 반드시 기사에 이름이 나온 국내 상장 종목만 씁니다. 근거 없으면 빈 목록으로 둡니다.
 - events: 아래 '선물·옵션 만기' 정보와 기사 속 금리 결정·CPI·실적 발표 일정을 넣습니다.
+- check_points: 위 근거에서 오늘 장중에 확인할 것만 짧게 씁니다. 기사나 지표에 없는 수치는 쓰지 않습니다.
 - 확정된 사실처럼 쓰지 말고 '예상'임이 드러나게 씁니다.
 
 ## 전일 마감 시장 (각 지표의 마감 날짜 표시, 전일 대비 등락)
@@ -139,6 +150,9 @@ def make_briefing(articles: list[dict], markets: list[dict], date_str: str, cfg:
   필요하면 비유를 쓰세요. (예: "환율이 오르면 → 해외 물건값이 비싸져요 → 수입 과자·여행비가 오를 수 있어요")
   IT·AI 시사점(insight_it)과 증시 시사점(insight_market)도 같은 쉬운 말로 한 문장씩 씁니다.
   이 항목들만은 개조식 대신 "~해요"체로 친절하게 씁니다.
+- 분야별 한 줄(takeaway)은 그 분야 첫 번째 항목에 대해서만 개조식으로 쓰고, 제목을 되풀이하지 말고 기사에 없는 사실은 쓰지 마세요.
+- 카드 시사점(insight_card)은 개조식으로 한 줄씩 쓰고, 증시·주가·배당락·종목·매매 이야기는 절대 넣지 마세요.
+  지정학, 교역·환율, 정책·생활(실물) 변수가 우리 경제와 생활에 주는 의미만 씁니다.
 - 일정(schedule)은 기사에 '오늘' 예정으로 언급된 것만 넣으세요(경제지표 발표, 회의, 실적 발표 등). 확실하지 않으면 넣지 마세요.
 
 ## 시장 지표 (전일 대비)
@@ -211,7 +225,7 @@ def fallback_briefing(articles: list[dict], cfg: dict, night_lines: list[str] | 
                 buckets[name].append(a)
                 break
     n = cfg.get("items_per_section", 3)
-    sections = [Section(name=name, items=[_fallback_item(a) for a in buckets[name][:n]]) for name in cfg["sections"]]
+    sections = [Section(name=name, items=[_fallback_item(a) for a in buckets[name][:n]], takeaway="") for name in cfg["sections"]]
     top = [s.items[0].title for s in sections if s.items][:3]
     keywords = []
     for k in cfg["keywords"]:
@@ -226,12 +240,13 @@ def fallback_briefing(articles: list[dict], cfg: dict, night_lines: list[str] | 
             overnight=["AI 분석 장애로 밤사이 변수 정리를 생략했습니다"],
             kospi_open="확인 불가", kospi_reason="AI 분석 장애로 예상 생략",
             kosdaq_open="확인 불가", kosdaq_reason="AI 분석 장애로 예상 생략",
-            sectors_up=[], sectors_down=[], events=[expiry_note] if expiry_note else [], article_ids=[]),
+            sectors_up=[], sectors_down=[], events=[expiry_note] if expiry_note else [], check_points=[], article_ids=[]),
         headlines=top or ["오늘의 주요 기사는 전체 브리핑에서 확인하세요"],
         insight=[notice, "분야별 기사 제목을 누르면 원문을 볼 수 있습니다."],
         insight_easy=EasyInsight(what="AI 요약 서버가 너무 붐벼서 오늘은 요약을 못 했어요.",
                                  impact="그래서 오늘은 분야별 기사 제목만 모아서 보내요.",
                                  result="자세한 내용은 [전체 브리핑]에서 기사 원문을 눌러 보세요."),
+        insight_card=CardInsight(air_tire="", geopolitics="", trade_fx="", policy_life=""),
         insight_it="", insight_market="",
         insight_kakao=notice, market_comment="(AI 요약 장애 · 기사 제목만 제공)",
         sections=sections, perspectives=[], schedule=[], keywords=keywords,
