@@ -295,7 +295,7 @@ def _brief(page: dict, g: int, desc: bool) -> _Card:
             c.text(x, c.y + 14, it["kakao_desc"], 25, SUB, width=room)
             c.y += 33
         if s.get("takeaway"):
-            c.text(x, c.y + 14, f"→ {s['takeaway']}", 25, color, True, width=room)
+            c.text(x, c.y + 14, f"→ {s['takeaway'].rstrip('.')}", 25, color, True, width=room)
             c.y += 33
         c.y += g // 2 + 2
 

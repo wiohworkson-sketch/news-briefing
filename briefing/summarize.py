@@ -17,7 +17,7 @@ class Item(BaseModel):
 class Section(BaseModel):
     name: str
     items: list[Item]
-    takeaway: str = Field(description="카톡 카드용: 첫 번째 항목이 뜻하는 바나 확인할 점 한 줄, 24자 이내")
+    takeaway: str = Field(description="카톡 카드용: 첫 번째 항목이 뜻하는 바나 확인할 점. 공백 포함 22자 이내의 짧은 구절, 마침표 없음 (예: 급매·대출 조건 함께 확인 필요)")
 
 
 class Perspective(BaseModel):
@@ -150,7 +150,7 @@ def make_briefing(articles: list[dict], markets: list[dict], date_str: str, cfg:
   필요하면 비유를 쓰세요. (예: "환율이 오르면 → 해외 물건값이 비싸져요 → 수입 과자·여행비가 오를 수 있어요")
   IT·AI 시사점(insight_it)과 증시 시사점(insight_market)도 같은 쉬운 말로 한 문장씩 씁니다.
   이 항목들만은 개조식 대신 "~해요"체로 친절하게 씁니다.
-- 분야별 한 줄(takeaway)은 그 분야 첫 번째 항목에 대해서만 개조식으로 쓰고, 제목을 되풀이하지 말고 기사에 없는 사실은 쓰지 마세요.
+- 분야별 한 줄(takeaway)은 그 분야 첫 번째 항목에 대해서만 개조식으로 쓰고, 공백 포함 22자를 절대 넘기지 마세요(카드에서 잘림). 제목을 되풀이하지 말고 기사에 없는 사실은 쓰지 마세요.
 - 카드 시사점(insight_card)은 개조식으로 한 줄씩 쓰고, 증시·주가·배당락·종목·매매 이야기는 절대 넣지 마세요.
   지정학, 교역·환율, 정책·생활(실물) 변수가 우리 경제와 생활에 주는 의미만 씁니다.
 - 일정(schedule)은 기사에 '오늘' 예정으로 언급된 것만 넣으세요(경제지표 발표, 회의, 실적 발표 등). 확실하지 않으면 넣지 마세요.
