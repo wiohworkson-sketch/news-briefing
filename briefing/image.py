@@ -20,7 +20,7 @@ SECTIONS = [("증시·경제", "증시·경제", "#0f5c6e"), ("부동산", "부�
 NAMES = {"美10년물": "미 국채10Y", "WTI유가": "WTI", "美반도체": "필라반도체", "한국ETF": "한국 ETF"}
 BIG = ("원/달러", "원/100엔", "美10년물", "WTI유가", "금", "비트코인")  # 맨 위에 크게
 TINT = {"up": ("#fdeeed", "#f0c6c4"), "down": ("#ebf1fc", "#c3d3f1")}
-SERIF = Path(__file__).parent.parent / "assets/ChosunSm.ttf"  # 조선신명조 (조선일보사, 무료 배포·수정 금지)
+SERIF = Path(__file__).parent.parent / "docs/ChosunSm.ttf"  # 조선신명조 (조선일보사, 무료 배포·수정 금지)
 FALLBACK = {  # 조선신명조에 없는 글자(—, 일부 기호)용
     True: ["/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "C:/Windows/Fonts/malgunbd.ttf"],
     False: ["/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "C:/Windows/Fonts/malgun.ttf"],
