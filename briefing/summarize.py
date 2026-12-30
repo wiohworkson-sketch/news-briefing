@@ -67,7 +67,7 @@ class MarketOutlook(BaseModel):
     sectors_up: list[SectorCall] = Field(description="오늘 강세가 예상되는 섹터 2~3개")
     sectors_down: list[SectorCall] = Field(description="오늘 약세가 예상되는 섹터 1~3개")
     events: list[str] = Field(description="오늘·이번 주 시장 이벤트 0~4개(금리결정, CPI, 실적, 선물옵션 만기 등), 각 25자 이내")
-    check_points: list[str] = Field(description="오늘 놓치지 말 것 3개: 장중에 지켜볼 것과 일정(환율 수준, 외국인 수급, 발표 등), 각 12자 이내")
+    check_points: list[str] = Field(description="오늘 놓치지 말 것 3개: 장중에 지켜볼 것과 일정(환율 수준, 외국인 수급, 발표 등), 각 12자 이내. 매수·매도·저가매수·비중 확대처럼 사고팔기를 권하는 표현 금지")
     article_ids: list[int] = Field(description="근거 기사 번호")
 
 
