@@ -13,7 +13,7 @@ from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent
 PDF_DIR = ROOT / "docs" / "pdf"
-ZOOMS = ["1.1", "1.0", "0.92", "0.85", "0.78", "0.7"]
+ZOOMS = ["1.2", "1.15", "1.1", "1.05", "1.0", "0.95", "0.9", "0.85", "0.78", "0.7"]
 KEEP_DAYS = 14  # 저장소가 너무 커지지 않도록 최근 2주치만 보관
 
 BROWSERS = ["google-chrome", "chromium", "chromium-browser",

@@ -71,6 +71,7 @@ ul{list-style:none}
 .miss ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .miss li{background:var(--navy);color:#fff;font-weight:700;font-size:17px;line-height:1.35;border-radius:10px;padding:11px 8px;text-align:center;display:grid;place-items:center}
 /* 시장 지표 */
+.strip{display:none}  /* 인쇄할 때만 보이는 지표 띠 */
 .band{background:var(--navy);color:#fff;margin:32px 0 0;padding:14px var(--x);border-bottom:5px solid var(--orange);scroll-margin-top:56px}
 .band small{color:#a9b8d2;font-weight:700;font-size:15px}
 .band h2{font-size:26px;line-height:1.35}
@@ -145,57 +146,70 @@ footer{color:var(--sub);font-size:14px;text-align:center;margin:30px var(--x) 0}
 /* ───── A3 한 장 인쇄 ───── */
 @page{size:A3 portrait;margin:9mm}
 @media print{
-  :root{--x:0mm}
+  :root{--x:0mm;--sub:#14171d;--head:"Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",sans-serif}
   *{font-synthesis:none}  /* 굵은 글꼴이 없어 흉내 낸 굵은 글씨는 PDF를 20배 키운다 */
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  html,body{background:#fff;font-size:8.4pt;line-height:1.36}
+  html,body{background:#fff;font-size:8.6pt;line-height:1.36}
+  /* 본문은 조선신명조, 제목·숫자는 진짜 굵은 글꼴이 있는 고딕 */
+  h1,h2,h3,b,.pill,.take,.tag,.issue .t,.main .note b,.m,.open .k,.open .big,.miss li,.src{font-family:var(--head)}
+  h1,h2,h3,b,.pill,.take,.tag,.issue .t,.m .n,.m .v,.m .c,.open .k,.open .big,.miss li{font-weight:700}
   .wrap{max-width:none;padding:0;background:#fff;min-height:0}
-  .ctl select,.ctl button,.toc{display:none!important}
-  #app{column-count:3;column-gap:5mm;column-fill:balance;zoom:var(--pz,1.1)}
-  .top,.issue{column-span:all}
+  .ctl select,.ctl button,.toc,.band,.scr{display:none!important}
+  #app{column-count:3;column-gap:5mm;column-fill:balance;zoom:var(--pz,1)}
+  .top,.issue,.strip{column-span:all}
   .top{padding:2.5mm 4mm}
-  .top h1{font-size:17pt;margin:0}
+  .top h1{font-size:20pt;margin:0}
   .top .row,.ctl{font-size:7.5pt}
   .issue{padding:2mm 4mm;margin-bottom:3mm}
   .issue .t{font-size:8pt;padding:0 2mm}
-  .issue h2{display:inline;font-size:12pt;margin-left:2mm}
-  .issue li{font-size:8.6pt;padding-top:.8mm;margin-top:.8mm}
+  .issue h2{display:inline;font-size:15pt;margin-left:2mm}
+  .issue li{font-size:9.8pt;padding-top:.8mm;margin-top:.8mm}
   .card,.pair .card{margin:0 0 3mm;break-inside:avoid}
-  .card>h2,.head h2{font-size:10.5pt}
+  .card>h2,.head h2{font-size:12pt}
   .head{margin-bottom:1mm}.head span{font-size:7pt}
-  .pill{font-size:8.6pt;padding:.4mm 2.4mm;border-radius:1.4mm}
-  .main{padding:2mm 2.6mm;border-width:1pt;border-radius:2mm}
+  /* 맨 위 지표 두 줄 */
+  .card.strip{display:block}
+  .grid{gap:1.4mm}.strip .grid{grid-template-columns:repeat(6,1fr)}.strip .grid+.grid{margin-top:1.4mm}
+  .m,.idx .m{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:1mm 2mm 1mm 3mm;border-radius:1.4mm}
+  .m::before{top:1.2mm;bottom:1.2mm;width:.6mm}
+  .m .n{grid-column:1/-1;font-size:8pt}.m .v,.idx .m .v{font-size:13pt}.m .c{font-size:8.4pt}
+  .late{font-size:6pt}
+  .say{font-size:8.8pt;margin-top:1mm}
+  /* 분야별 색 상자 */
+  .main,.sec,.ins{padding:0 2.6mm 2mm;border-radius:2mm;overflow:hidden}
+  .main{border-width:1pt}
+  .sec{border:1pt solid var(--k);border-top:none;background:color-mix(in srgb,var(--k) 6%,#fff)}
+  .main>h2,.ins>h2{margin:0 -2.6mm 1mm}
+  .main>h2 .pill,.sec>.pill,.ins>h2 .pill{display:block;border-radius:0;font-size:12.5pt;padding:.8mm 2.6mm}
+  .sec>.pill{margin:0 -2.6mm}
   .main .g{padding-top:1.2mm}.main .g+.g{margin-top:1.2mm}
-  .main .g>b,.main .note b,.main .note{font-size:8.6pt}
+  .main .g>b{font-size:9.6pt}
+  .main .note,.main .note b{font-size:8.8pt}
   .main .note{margin-top:1.4mm;padding-top:1mm}
-  .sec{padding-top:1.6mm}
-  .items{gap:1.4mm;margin-top:1mm}
-  .item h3{font-size:8.8pt}.item p{font-size:8pt;margin-top:.3mm}
-  .src{gap:1mm;margin-top:.5mm}.src a{font-size:6.6pt;padding:0 1.4mm;border-radius:1mm}
-  .tag{font-size:6.6pt;margin-right:1mm}
+  .items{gap:1.8mm;margin-top:1mm}
+  .item h3{font-size:9.4pt;line-height:1.3}.item p{font-size:8.6pt}
+  .item p,.item .src,.pv .src{display:inline;margin:0}
+  .item .take{font-size:8.4pt}.item .take::before{content:"\A";white-space:pre}
+  .src a,.main .src a{background:none;padding:0;font-size:6.8pt;color:#6a6f7a}
+  .src a::before{content:" · "}.src a:first-child::before{content:"  "}
+  .src .tag{display:none}.tag{font-size:6.6pt;margin-right:1mm}
   .miss{border-top-width:1pt;padding-top:1.4mm}
   .miss ul{gap:1.2mm;margin-top:1mm}.miss li{font-size:7.8pt;padding:1mm;border-radius:1.4mm}
-  .band{margin:0 0 2mm;padding:1.4mm 2.6mm;border-bottom-width:1.4pt;break-after:avoid}
-  .band small{font-size:6.6pt}.band h2{font-size:10.5pt}
-  .grid{gap:1.4mm}
-  .m{padding:.8mm 1mm .8mm 2mm;border-radius:1.4mm}
-  .m::before{top:1.2mm;bottom:1.2mm;width:.6mm}
-  .m .n,.m .c{font-size:7.2pt}.m .v,.idx .m .v{font-size:10pt}
-  .idx .m{padding-left:1.4mm}.late{font-size:6pt}
-  .say{font-size:8pt;margin-top:1mm}
-  .open{border-left-width:1mm;padding-left:2mm}
-  .open .k,.open .nf,.open p{font-size:8pt}.open .big{font-size:10.5pt}
+  .open{border:1pt solid var(--navy);border-left-width:2mm;border-radius:1.4mm;padding:1.4mm 2.4mm}
+  .open .k,.open .nf,.open p{font-size:8.6pt}.open .big{font-size:12.5pt}
   .open .two{gap:.8mm;margin-top:.4mm}
   .cp{grid-template-columns:8mm 1fr;gap:2mm;padding:1.4mm;margin-top:1.2mm;border-radius:1.6mm}
   .cp>b{font-size:11pt;padding-right:1mm}
-  .cp h3{font-size:8.6pt;margin:0}.cp li,.cp .r{font-size:8pt;padding:.3mm 0}
+  .cp h3{font-size:9.4pt;line-height:1.3;margin:0}.cp li,.cp .r{font-size:8.6pt;padding:.3mm 0}
   .warn{font-size:6.8pt;margin-top:1mm}
-  .ins{padding:2mm 2.6mm;border-radius:2mm}
-  .ins .r{grid-template-columns:16mm 1fr;gap:1.4mm;font-size:8.2pt;padding:.4mm 0}
-  .ins h3{font-size:8.4pt;margin:1mm 0 .2mm;padding-top:1mm}.ins li{font-size:8pt;padding-top:.3mm;padding-bottom:.3mm}
-  .sc{grid-template-columns:12mm 9mm 1fr;gap:1mm;font-size:8pt;padding:.6mm 0}
-  .pv{padding:1mm 0}.pv h3{font-size:8.6pt}.pv p{font-size:8pt;margin-top:.3mm}
-  .none{font-size:8pt}
+  .ins{background:#eef2fa;border:1pt solid var(--navy)}
+  .ins,.ins *{color:var(--text)}.ins>h2 .pill{background:var(--navy);color:#fff}
+  .ins .r b,.ins h3{color:#1f3f8a}
+  .ins .r{grid-template-columns:16mm 1fr;gap:1.4mm;font-size:8.6pt;padding:.4mm 0}
+  .ins h3{font-size:9pt;margin:1mm 0 .2mm;padding-top:1mm;border-color:#c3cbe0}.ins li{font-size:8.6pt;padding-top:.3mm;padding-bottom:.3mm}
+  .sc{grid-template-columns:12mm 9mm 1fr;gap:1mm;font-size:8.6pt;padding:.6mm 0}
+  .pv{padding:1mm 0}.pv h3{font-size:9.4pt;line-height:1.3}.pv p{font-size:8.6pt;margin-top:.3mm}
+  .none{font-size:8.6pt}
   footer{column-span:all;font-size:7pt;margin:1mm 0 0}
 }
 </style>
@@ -244,10 +258,19 @@ function pinned(b){
     return [[field, items.filter(it => !own(it))], [company, items.filter(own)]];
   }).filter(([, items]) => items.length);
 }
-function market(page){
-  const b = page.briefing, m = b.market, idx = page.outlook_markets || [];
-  const latest = idx.map(x => x.date).filter(Boolean).sort().pop(), d = latest && day(latest);
+function tiles(page){
+  const idx = page.outlook_markets || [], latest = idx.map(x => x.date).filter(Boolean).sort().pop(), d = latest && day(latest);
   const big = [...page.markets].sort((x, y) => rank(BIG, x.name) - rank(BIG, y.name));
+  return {big: `<div class="grid six">${big.map(x => tile(x)).join("")}</div>`,
+    idx: idx.length ? `<div class="grid six">${idx.map(x => tile(x, latest)).join("")}</div>` : "",
+    closed: d ? `${d.m}월 ${d.d}일(${d.w}) 마감 기준` : ""};
+}
+function strip(page, t = tiles(page)){
+  const say = [page.briefing.market_comment, t.closed && `지수는 ${t.closed}`].filter(Boolean).map(esc).join(" · ");
+  return `<section class="card strip" aria-hidden="true">${t.big}${t.idx}${say ? `<p class="say">${say}</p>` : ""}</section>`;
+}
+function market(page){
+  const b = page.briefing, m = b.market, t = tiles(page);
   const op = (n, v, r) => `<div><div class="big">${n} <span class="${CALL[v] || "flat"}">${ARROW[CALL[v]] || ""} ${esc(v)}</span></div><p>${esc(r)}</p></div>`;
   const calls = (arr, dir, word) => (arr||[]).map(c => `<div class="r"><b class="${dir}">${ARROW[dir]}${word} ${esc(c.sector)}</b> <span>${esc(c.reason)}</span>${c.stocks.length ? ` <b>${c.stocks.map(esc).join(", ")}</b>` : ""}</div>`).join("");
   const list = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -255,10 +278,10 @@ function market(page){
     ["강세·약세 예상 업종", calls(m.sectors_up, "up", "강세") + calls(m.sectors_down, "down", "약세")],
     ["주요 일정", m.events.length && list(m.events)]].filter(c => c[1]) : [];
   return `<div class="band" id="market"><small>MORNING MARKET BRIEF</small><h2>오늘의 시장 지표 · 체크포인트</h2></div>
-  <section class="card"><div class="head"><h2>환율 · 금리 · 원자재</h2><span>전일 대비</span></div>
-    <div class="grid six">${big.map(x => tile(x)).join("")}</div>${b.market_comment ? `<p class="say">${esc(b.market_comment)}</p>` : ""}</section>
-  ${idx.length ? `<section class="card idx"><div class="head"><h2>전일 마감 지수</h2><span>${d ? `${d.m}월 ${d.d}일(${d.w}) 마감 기준` : ""}</span></div>
-    <div class="grid six">${idx.map(x => tile(x, latest)).join("")}</div></section>` : ""}
+  <section class="card scr"><div class="head"><h2>환율 · 금리 · 원자재</h2><span>전일 대비</span></div>
+    ${t.big}${b.market_comment ? `<p class="say">${esc(b.market_comment)}</p>` : ""}</section>
+  ${t.idx ? `<section class="card idx scr"><div class="head"><h2>전일 마감 지수</h2><span>${t.closed}</span></div>
+    ${t.idx}</section>` : ""}
   ${m ? `<section class="card open"><div class="k">오늘 시초가 예상</div><div class="nf">${esc(m.night_futures)}</div>
     <div class="two">${op("코스피", m.kospi_open, m.kospi_reason)}${op("코스닥", m.kosdaq_open, m.kosdaq_reason)}</div></section>
   <section class="card"><h2>오늘의 체크포인트</h2>${checks.map(([t, body], i) => `<div class="cp"><b>0${i+1}</b><div><h3>${t}</h3>${body}</div></div>`).join("")}
@@ -286,11 +309,12 @@ function render(page){
     <div class="ctl"><select id="day" aria-label="지난 브리핑">${dates.map(x => `<option value="${x}" ${x===page.date?"selected":""}>${x}</option>`).join("")}</select>
       <button id="print">A3 인쇄</button><span>기사 ${page.article_count}건 분석 · ${esc(page.generated_at)} 생성</span></div></header>
   ${b.headlines.length ? `<div class="issue"><span class="t">TODAY's issue</span><h2>${esc(b.headlines[0])}</h2>${b.headlines.length > 1 ? `<ul>${b.headlines.slice(1).map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}</div>` : ""}
+  ${strip(page)}
   <nav class="toc" aria-label="바로가기"><a href="#main">주요 뉴스</a>${secs.map((s,i) => `<a href="#sec-${b.sections.indexOf(s)}">${esc(s.name)}</a>`).join("")}<a href="#market">시장 지표</a><a href="#insight">시사점</a><a href="#sched">일정</a>${b.perspectives.length ? '<a href="#views">국내 vs 외신</a>' : ""}${others.length ? '<a href="#kw">관심 키워드</a>' : ""}</nav>
   <section class="card main" id="main"><h2><span class="pill round">★ 주요 뉴스</span></h2>
     ${pins.length ? `<div class="gs">${pins.map(([name, items]) => `<div class="g"><b>${name}</b><div class="items">${items.map(it => item(page, it)).join("")}</div></div>`).join("")}</div>` : '<p class="none">오늘은 항공·타이어 뉴스가 없습니다.</p>'}
     ${note ? `<div class="note"><b>시사점</b>${esc(note)}</div>` : ""}</section>
-  ${secs.map((s,i) => `<section class="card sec" id="sec-${b.sections.indexOf(s)}"><h2 class="pill" style="background:var(--c${color(s)})">${esc(s.name)}</h2>
+  ${secs.map((s,i) => `<section class="card sec" id="sec-${b.sections.indexOf(s)}" style="--k:var(--c${color(s)})"><h2 class="pill" style="background:var(--c${color(s)})">${esc(s.name)}</h2>
     <div class="items">${s.items.slice(0,3).map((it,k) => item(page, it, k ? "" : s.takeaway, `var(--t${color(s)})`)).join("")}</div></section>`).join("")}
   ${checks.length ? `<section class="card miss"><h2>오늘 놓치지 말 것</h2><ul>${checks.slice(0,3).map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>` : ""}
   ${market(page)}
